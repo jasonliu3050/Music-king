@@ -111,7 +111,7 @@ html,body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-text-size-
 </head>
 <body>
 <div id="home"><div class="hbg"></div><div id="hstage" role="img" aria-label="Music Demon King 音樂魔王"><h1 class="sr">Music Demon King 音樂魔王</h1>
-<div class="ver">v7</div>
+<div class="ver">v8</div>
 <button id="hgo" aria-label="Start 開始遊戲">Start</button>
 <button id="hen" data-l="en" aria-label="English">EN</button><button id="hzh" data-l="zh" aria-label="中文">中文</button></div></div>
 <div class="app">
@@ -448,7 +448,7 @@ $('bmap').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retur
 chips();keys();lvBtns();renderCh();setMode('single');
 /* ===== i18n / home ===== */
 let LG='zh';try{LG=localStorage.getItem('abs_lang')||(/^zh/i.test(navigator.language)?'zh':'en')}catch(e){}
-const EN={'正确率很高，试试 Lv6：点出和弦里的全部音？':'Accuracy is high. Try Lv6: tap every note in the chord?','连续答对很多了，试试随机根音？':'Lots of correct answers. Try random roots?','正确率很高，加入新音':'Accuracy is high. Add new note','正确率很高，加入 Lv':'Accuracy is high. Add Lv',' 的 ':': ',' 个新和弦？':' new chords?','正确率':'Accuracy','连对':'Streak',
+const EN={'钢铁傀儡':'Iron Golem','蝙蝠':'Bat','正确率很高，试试 Lv6：点出和弦里的全部音？':'Accuracy is high. Try Lv6: tap every note in the chord?','连续答对很多了，试试随机根音？':'Lots of correct answers. Try random roots?','正确率很高，加入新音':'Accuracy is high. Add new note','正确率很高，加入 Lv':'Accuracy is high. Add Lv',' 的 ':': ',' 个新和弦？':' new chords?','正确率':'Accuracy','连对':'Streak',
 '选择要练的音（可滑动勾选，至少 1 个）':'Choose notes to practice (drag to select, at least 1)','和弦难度：Lv 越高和弦越复杂，包含前面所有等级；Lv6 = 全部和弦，改成点出和弦里的所有音':'Chord level: higher = harder, includes all lower levels. Lv6 = all chords; tap every note in the chord','和弦排列':'Voicing','基本位置':'Root position','加入转位':'+ Inversions','再加开放排列':'+ Open voicings','Drop-2/3 开放排列':'Drop-2/3 open','任意散布':'Scattered','散布 + 叠音 + 省略五音':'Scattered + doubled + no 5th','散布 + 叠音':'Scattered + doubled','和弦随机根音（关闭时固定 C 根音）':'Random chord roots (off = always C)','加入':'Add','重播一次':'Replay once','重播':'Replay','删除':'Delete','清空':'Clear','确定':'OK','开始作答':'Start answering','撤退':'Retreat',
 '单音':'Single','参考音':'Ref note','和弦':'Chords','旋律':'Melody','挑战':'Battle','大三类':'Major','小三类':'Minor','属七类':'Dominant','减·挂留类':'Dim · Sus','大三':'Maj','增三':'Aug','小三':'min','属七':'Dom7','减三':'dim','减七':'dim7',
 '听和弦，点出里面的所有音，共':'Listen and tap all notes in the chord:',' 个音':' notes','听和弦，选出性质':'Listen and choose the chord quality','个音，可先按键找音，找好再按「开始作答」':'notes. Tap keys to find them, then press “Start answering”','先听参考音 C，再听目标音':'Listen to reference C, then the target note','没有参考音了，凭记忆答':'No reference now. Answer from memory','听音，点出音名':'Listen and tap the note name','你按的':'You','正确：':'Correct: ','正确答案：':'Answer: ','正确':'Correct','依序输入答案，按确定提交':'Enter your answer in order, then press OK','✓ 全对':'✓ All correct','✗ 红色是答错的，下面是正确的音':'✗ Red = wrong. Correct notes are below','听 ':'Listen to ',
