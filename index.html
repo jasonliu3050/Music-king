@@ -111,7 +111,7 @@ html,body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-text-size-
 </head>
 <body>
 <div id="home"><div class="hbg"></div><div id="hstage" role="img" aria-label="Music Demon King 音樂魔王"><h1 class="sr">Music Demon King 音樂魔王</h1>
-<div class="ver">v9</div>
+<div class="ver">v10</div>
 <button id="hgo" aria-label="Start 開始遊戲">Start</button>
 <button id="hen" data-l="en" aria-label="English">EN</button><button id="hzh" data-l="zh" aria-label="中文">中文</button></div></div>
 <div class="app">
@@ -340,7 +340,7 @@ function stopG(){cancelAnimationFrame(raf);G=null}
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),segD=(ax,ay,bx,by,px,py)=>{const dx=bx-ax,dy=by-ay,t=cl(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(ax+t*dx-px,ay+t*dy-py)};
 function setView(a){['bkw','bch','bitems'].forEach(i=>$(i).style.display=a?'none':'');$('bfight').classList.toggle('act',!!a);
  if(a){const r=$('bc').getBoundingClientRect();H=cl(Math.floor(((window.innerHeight||700)-(r.top||0)-52)/((r.width/W)||1)),300,640)}else H=200;$('bc').height=H}
-function fight(i){initCtx();const M=MON[i],ids=[i].concat(M.g||[]);G={m:i,ms:ids.map(id=>({id,hp:M.hp,mx:M.hp,X:180,Y:100,wx:180,wy:100,wt:0,mh:0,inv:0})),sc:isB(i)?9:ids.length>2?6:ids.length>1?7:8,hearts:3,combo:0,rights:0,total:0,coins:0,ph:'idle',lt:now(),ct:0,sk:0,bi:0,cd:0,pick:[],lm:0,bp:0,q:null,fx:[],sched:[],tr:[],lv:[0,0],lvT:0,px:180,py:165,hits:0};place(100);
+function fight(i){initCtx();const M=MON[i],ids=[i].concat(M.g||[]);G={m:i,ms:ids.map(id=>({id,hp:M.hp,mx:M.hp,X:180,Y:100,wx:180,wy:100,wt:0,mh:0,inv:0})),sc:isB(i)?9:ids.length>2?6:ids.length>1?7:8,hearts:3,combo:0,rights:0,total:0,coins:0,ph:'idle',lt:now(),ct:0,sk:0,bi:0,cd:0,pick:[],lm:0,bp:0,q:null,fx:[],sched:[],tr:[],lv:[0,0],lvT:0,px:180,py:165,hits:0,hop:-1e9};place(100);
  $('bmap').style.display='none';$('bfight').style.display='flex';$('bov').style.display='none';cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);nextQ()}
 function nextQ(){const ph=bph();let pre='';if(ph!==G.bp){G.bp=ph;pre='⚔ 第 '+(ph+1)+' 阶段！'}
  setView(0);place(100);G.px=180;G.py=165;G.tr=[];
@@ -388,7 +388,9 @@ function strike(o){const dmg=Math.round((8+Math.min(G.combo,10)*1.2+S.up.dmg*2)*
  if(!live().length){G.ph='hit';later(900,()=>end(1))}}
 function endAtk(){G.ph='hit';const o=live()[0];if(!G.hits&&o){o.hp=Math.max(0,o.hp-5);o.mh=now();fl('基础伤害 -5','#fff',o.X,o.Y-G.sc*6-4)}later(800,()=>live().length?nextQ():end(1))}
 function hurt(x,y){if(G.fin)return;if(S.inv.shield>0){S.inv.shield--;save();fl('🛡 挡住了','#8cf',x,y)}else{G.hearts--;G.sk=now();fl('-1 ❤️','#f66',x,y)}hud();if(G.hearts<=0){G.fin=1;later(700,()=>end(0))}}
-function bump(o){const t=now();if(G.fin||t<G.bi)return;G.bi=t+900;fl('💥','#f66',o.X,o.Y-G.sc*6-4);hurt(G.px,G.py-26);if(!G.fin)msg('💥 撞到怪物了！别碰怪物，会扣血')}
+function bump(o,x0,y0){const t=now();if(G.fin||t<G.bi)return;G.bi=t+900;G.hop=t;G.cd=t+450;G.lv=[0,0];
+ if(x0!==undefined){G.px=x0;G.py=y0}else{const dx=G.px-o.X,dy=G.py-o.Y,d=Math.hypot(dx,dy)||1;G.px=cl(o.X+dx/d*6*G.sc,18,W-18);G.py=cl(o.Y+dy/d*6*G.sc,66,H-18)}
+ fl('💥','#f66',o.X,o.Y-G.sc*6-4);hurt(G.px,G.py-26);if(!G.fin)msg('💥 撞到怪物了！别碰怪物，会扣血')}
 const SLOT=[[[0,0]],[[-72,0],[72,0]],[[-100,10],[0,-14],[100,10]]];
 function place(y){const n=G.ms.length;G.ms.forEach((o,j)=>{const d=SLOT[n-1][j];o.X=180+d[0];o.Y=y+d[1];o.wx=o.X;o.wy=o.Y;o.wt=0})}
 function wp(o,av){let x,y,k=0;do{x=70+Math.random()*(W-140);y=80+Math.random()*(H-200);k++}while(av&&k<12&&Math.hypot(x-G.px,y-G.py)<110);o.wx=x;o.wy=y}
@@ -399,7 +401,7 @@ function end(w){G.ph='over';const acc=G.rights/Math.max(1,G.total);let st=0;
 function swipe(dx,dy,len){if(!G||(G.ph!=='atk'&&G.ph!=='dg')||len<12||now()<G.cd)return;const t=now(),D=cl(len*1.6,35,140),x0=G.px,y0=G.py,x1=cl(x0+dx/len*D,18,W-18),y1=cl(y0+dy/len*D,66,H-18);
  G.tr.push({t,a:[x0,y0,x1,y1]});G.lv=[x1-x0,y1-y0];G.lvT=t;G.px=x1;G.py=y1;G.cd=t+120;
  if(G.ph==='atk')live().forEach(o=>{if(t>=o.inv&&segD(x0,y0,x1,y1,o.X,o.Y)<7*G.sc)strike(o)});
- else{const o=live().find(o=>segD(x0,y0,x1,y1,o.X,o.Y)<5*G.sc);if(o)bump(o)}}
+ else{const o=live().find(o=>segD(x0,y0,x1,y1,o.X,o.Y)<5.5*G.sc);if(o)bump(o,x0,y0)}}
 function loop(t){raf=requestAnimationFrame(loop);try{tick(t)}catch(e){showErr(e)}}
 function tick(t){if(!G)return;const dt=Math.min(50,Math.max(0,t-G.lt));G.lt=t;
  const due=G.sched.filter(x=>t>=x[0]);G.sched=G.sched.filter(x=>t<x[0]);due.forEach(x=>{if(G)x[1]()});if(!G)return;
@@ -411,7 +413,7 @@ function tick(t){if(!G)return;const dt=Math.min(50,Math.max(0,t-G.lt));G.lt=t;
    else{if(t>o.wt){wp(o,G.ph==='dg');o.wt=t+900}const wx=o.wx-o.X,wy=o.wy-o.Y,wd=Math.hypot(wx,wy)||1;if(wd>6){vx=wx/wd*.6;vy=wy/wd*.6}}
    o.X=cl(o.X+vx*sp,bx,W-bx);o.Y=cl(o.Y+vy*sp,by0,by1)});
   const L=live();for(let a=0;a<L.length;a++)for(let b=a+1;b<L.length;b++){const A=L[a],B=L[b],dx=B.X-A.X,dy=B.Y-A.Y,d=Math.hypot(dx,dy)||1,mn=s*10.5;if(d<mn){const p=(mn-d)/2,ux=dx/d,uy=dy/d;A.X=cl(A.X-ux*p,bx,W-bx);A.Y=cl(A.Y-uy*p,by0,by1);B.X=cl(B.X+ux*p,bx,W-bx);B.Y=cl(B.Y+uy*p,by0,by1)}}}
- if(G.ph==='dg'&&!G.fin)live().forEach(o=>{if(Math.hypot(G.px-o.X,G.py-o.Y)<4.5*s)bump(o)});
+ if(G.ph==='dg'&&!G.fin)live().forEach(o=>{if(Math.hypot(G.px-o.X,G.py-o.Y)<5*s)bump(o)});
  if(G.ph==='atk'&&t-G.a0>G.aw)endAtk();
  if(G.ph==='dg'&&G.vs&&!G.fin){let alive=0;
   G.vs.forEach(v=>{if(G.fin)return;
@@ -429,9 +431,8 @@ function tick(t){if(!G)return;const dt=Math.min(50,Math.max(0,t-G.lt));G.lt=t;
  const nm=G.ms.length;
  G.ms.forEach(o=>{const D=MON[o.id];if(o.hp<=0&&t-o.mh>800)return;let ox=0,oy=Math.sin(t/300+o.id)*3,f=0;if(t-o.mh<250){f=Math.floor((t-o.mh)/60)%2===0;ox=(Math.random()-.5)*10}
   c.globalAlpha=o.hp<=0?Math.max(0,1-(t-o.mh)/800):1;drawSp(c,SP[D.s],D.pal,o.X-s*6+ox,o.Y-s*6+oy,s,f);c.globalAlpha=1;
-  if(o.hp>0&&G.ph==='dg'){c.save();c.strokeStyle=`rgba(255,80,80,${.35+.25*Math.sin(t/120)})`;c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.arc(o.X,o.Y,5*s,0,7);c.stroke();c.restore()}
   if(nm>1&&o.hp>0){c.fillStyle='#000';c.fillRect(o.X-s*4,o.Y+s*6+3,s*8,4);c.fillStyle='#e04545';c.fillRect(o.X-s*4,o.Y+s*6+3,s*8*o.hp/o.mx,4)}});
- drawSp(c,HERO,HP,G.px-18,G.py-18,3,0);
+ const hh=t-G.hop<450?Math.sin((t-G.hop)/450*Math.PI)*24:0;drawSp(c,HERO,HP,G.px-18,G.py-18-hh,3,0);
  const gp=6,bw=(340-gp*(nm-1))/nm;
  G.ms.forEach((o,j)=>{const x=10+j*(bw+gp),D=MON[o.id];c.fillStyle='#000';c.fillRect(x,6,bw,10);c.fillStyle='#e04545';c.fillRect(x,6,bw*o.hp/o.mx,10);c.fillStyle='#fff';c.textAlign='left';
   if(nm===1){c.font='bold 12px sans-serif';c.fillText(D.n+'  '+o.hp+'/'+o.mx,x,30)}else{c.font='bold '+(nm>2?10:11)+'px sans-serif';c.fillText(D.n,x,28);c.font='bold 9px sans-serif';c.fillText(o.hp+'/'+o.mx,x+3,14)}});
