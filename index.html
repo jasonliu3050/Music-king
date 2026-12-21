@@ -111,7 +111,7 @@ html,body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-text-size-
 </head>
 <body>
 <div id="home"><div class="hbg"></div><div id="hstage" role="img" aria-label="Music Demon King 音樂魔王"><h1 class="sr">Music Demon King 音樂魔王</h1>
-<div class="ver">v10</div>
+<div class="ver">v11</div>
 <button id="hgo" aria-label="Start 開始遊戲">Start</button>
 <button id="hen" data-l="en" aria-label="English">EN</button><button id="hzh" data-l="zh" aria-label="中文">中文</button></div></div>
 <div class="app">
@@ -282,8 +282,8 @@ const MON=[
 {n:'终焉龙王',d:'散布 · 叠音 · 4~5 音同时',hp:1080,s:5,atk:['burst','cross','rain','line','circle'],pal:{a:'#1a1a2a',b:'#0a0a14',d:'#2a2a44',w:'#ff3030',k:'#fff',y:'#ffa030'}},
 {n:'无尽之神',d:'终极 II：三阶段 · 全部新题型',hp:1400,s:6,atk:['burst','cross','rain','line','circle'],pal:{a:'#f0e8ff',b:'#a89ad8',y:'#ffd23f',r:'#ff3a6a',w:'#fff',k:'#222'}}];
 const LAST=MON.length-1;
-const NA=['ring','diag','xcross','comb'];
-MON.forEach((M,i)=>{if(i>=22)M.atk=['burst','cross','rain','line','circle'].filter((_,k)=>(k+i)%5<3).concat(NA[i%4],NA[(i+1)%4],NA[(i+2)%4]);else if(i>=8)M.atk=[...new Set(M.atk.concat(NA[i%4]))]});
+const NA=['ring','diag','xcross','comb','star','orbit'];
+MON.forEach((M,i)=>{if(i>=22)M.atk=['burst','cross','rain','line','circle'].filter((_,k)=>(k+i)%5<3).concat(NA[i%6],NA[(i+1)%6],NA[(i+2)%6],NA[(i+3)%6]);else if(i>=8)M.atk=[...new Set(M.atk.concat(NA[i%6],NA[(i+3)%6]))];else if(i>=3)M.atk=[...new Set(M.atk.concat(i>=5?['diag','star']:['diag']))]});
 [[5,[4]],[7,[6]],[10,[8]],[12,[11]],[15,[13,14]],[18,[16,15]],[20,[19,17]],[24,[22]],[27,[26]],[30,[29,28]],[34,[33,32]],[37,[36,35]],[38,[37,34]]].forEach(([i,g])=>{const M=MON[i];M.g=g;M.hp=Math.round(M.hp*.7);M.d+=' · '+(g.length+1)+' 只怪物同时出场'});
 const BASIC=['maj','min','aug','dim'],WH=[0,2,4,5,7,9,11],AL=[0,1,2,3,4,5,6,7,8,9,10,11];
 const SHOP=[['replay','🔁 重播一次',15],['time','⏱ 延长 5 秒',15],['ref','🎵 参考音 C',20],['shield','🛡 护盾（受击时自动挡 1 次）',30]];
@@ -340,7 +340,7 @@ function stopG(){cancelAnimationFrame(raf);G=null}
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),segD=(ax,ay,bx,by,px,py)=>{const dx=bx-ax,dy=by-ay,t=cl(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(ax+t*dx-px,ay+t*dy-py)};
 function setView(a){['bkw','bch','bitems'].forEach(i=>$(i).style.display=a?'none':'');$('bfight').classList.toggle('act',!!a);
  if(a){const r=$('bc').getBoundingClientRect();H=cl(Math.floor(((window.innerHeight||700)-(r.top||0)-52)/((r.width/W)||1)),300,640)}else H=200;$('bc').height=H}
-function fight(i){initCtx();const M=MON[i],ids=[i].concat(M.g||[]);G={m:i,ms:ids.map(id=>({id,hp:M.hp,mx:M.hp,X:180,Y:100,wx:180,wy:100,wt:0,mh:0,inv:0})),sc:isB(i)?9:ids.length>2?6:ids.length>1?7:8,hearts:3,combo:0,rights:0,total:0,coins:0,ph:'idle',lt:now(),ct:0,sk:0,bi:0,cd:0,pick:[],lm:0,bp:0,q:null,fx:[],sched:[],tr:[],lv:[0,0],lvT:0,px:180,py:165,hits:0,hop:-1e9};place(100);
+function fight(i){initCtx();const M=MON[i],ids=[i].concat(M.g||[]);G={m:i,ms:ids.map(id=>({id,hp:M.hp,mx:M.hp,X:180,Y:100,wx:180,wy:100,wt:0,mh:0,inv:0})),sc:isB(i)?9:ids.length>2?6:ids.length>1?7:8,hearts:3,combo:0,rights:0,total:0,coins:0,ph:'idle',lt:now(),ct:0,sk:0,bi:0,cd:0,pick:[],lm:0,bp:0,q:null,fx:[],sched:[],tr:[],lv:[0,0],lvT:0,px:180,py:165,hits:0};place(100);
  $('bmap').style.display='none';$('bfight').style.display='flex';$('bov').style.display='none';cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);nextQ()}
 function nextQ(){const ph=bph();let pre='';if(ph!==G.bp){G.bp=ph;pre='⚔ 第 '+(ph+1)+' 阶段！'}
  setView(0);place(100);G.px=180;G.py=165;G.tr=[];
@@ -363,7 +363,7 @@ const RHY=[[900,900],[700,700,1100],[500,500,500,1000],[600,300,600,300],[400,40
 function goDg(){setView(1);G.ph='dg';const m=G.m,al=live(),k=al.length,n0=Math.min(8,2+Math.floor(m/3))+(isB(m)?bph():0),n=k>1?Math.max(2,Math.ceil(n0*(k>2?.5:.65))):n0,w0=Math.max(m>=22?520:650,1250-m*50),t=now();G.vs=[];
  al.forEach((o,j)=>{const pat=RHY[Math.floor(Math.random()*(Math.min(4,Math.floor(m/3))+1))];let at=t+400+j*350;
   for(let i=0;i<n;i++){G.vs.push({at,w:Math.round(w0*(.85+Math.random()*.3)),k:rnd(MON[o.id].atk),st:0,o});at+=pat[i%pat.length]*Math.max(.6,1-m*.025)}});
- G.px=180;G.py=H-70;place(110);G.lv=[0,0];G.lvT=0;G.tr=[];G.fin=0;G.bi=0;msg('🔴 连环攻击！红区会依节奏爆炸，瞬移躲开。别撞到怪物，撞到会扣血')}
+ G.px=180;G.py=H-70;place(110);G.lv=[0,0];G.lvT=0;G.tr=[];G.fin=0;G.hits=0;msg('🔴 连环攻击！红区会依节奏爆炸。越靠近怪物攻击越密，但撞到怪物能打伤它')}
 function shapes(v){const m=G.m,t=now(),mv=t-G.lvT<1500&&(G.lv[0]||G.lv[1]),p=[G.px,G.py],pr=mv?[cl(p[0]+G.lv[0]*.6,22,W-22),cl(p[1]+G.lv[1]*.6,66,H-22)]:p,R=Math.min(58,40+m*2),rd=k=>(Math.random()-.5)*k,rp=k=>[cl(p[0]+rd(k),22,W-22),cl(p[1]+rd(k),66,H-22)];
  const C=(x,y,r)=>({k:'c',x,y,r}),L=[];
  if(v.k==='circle'){L.push(C(pr[0],pr[1],R));for(let i=1;i<=Math.min(2,Math.floor(m/4));i++){const a=i===1&&mv?p:rp(150);L.push(C(a[0],a[1],R))}}
@@ -372,8 +372,11 @@ function shapes(v){const m=G.m,t=now(),mv=t-G.lvT<1500&&(G.lv[0]||G.lv[1]),p=[G.
  else if(v.k==='ring')L.push({k:'r',x:p[0],y:p[1],r:260,i:44});
  else if(v.k==='diag'||v.k==='xcross'){const an=Math.random()*Math.PI;L.push({k:'d',x:pr[0],y:pr[1],an,wd:22});if(v.k==='xcross')L.push({k:'d',x:pr[0],y:pr[1],an:an+Math.PI/2,wd:22})}
  else if(v.k==='comb'){const hz=Math.random()<.5,o=Math.random()*90,n=Math.ceil((hz?H:W)/90)+1;for(let i=0;i<n;i++)L.push({k:hz?'h':'v',v:o+i*90,wd:17})}
+ else if(v.k==='star'){const an=Math.random()*Math.PI,n=3+(m>=12?1:0);for(let i=0;i<n;i++)L.push({k:'d',x:v.o.X,y:v.o.Y,an:an+i*Math.PI/n,wd:18})}
+ else if(v.k==='orbit'){const n=5+Math.floor(m/8),a0=Math.random()*6.283,rr=70+Math.random()*30;for(let i=0;i<n;i++)L.push(C(v.o.X+Math.cos(a0+i*6.283/n)*rr,v.o.Y+Math.sin(a0+i*6.283/n)*rr,26))}
  else if(v.k==='burst'){L.push(C(v.o.X,v.o.Y,95+m*3));if(m>=6)L.push(C(pr[0],pr[1],R-6))}
  else{for(let i=0;i<3+Math.floor(m/3);i++){const a=rp(260);L.push(C(a[0],a[1],28))}L.push(C(pr[0],pr[1],30))}
+ if(v.k!=='burst'&&v.k!=='orbit'){const nb=1+(m>=8?1:0)+(m>=20?1:0);for(let i=0;i<nb;i++){const a=Math.random()*6.283,d=55+Math.random()*55;L.push(C(v.o.X+Math.cos(a)*d,v.o.Y+Math.sin(a)*d,24))}}
  return L}
 const hitS=(a,x,y)=>a.k==='c'?Math.hypot(x-a.x,y-a.y)<a.r+8:a.k==='r'?(d=>d<a.r+8&&d>a.i-8)(Math.hypot(x-a.x,y-a.y)):a.k==='d'?Math.abs((x-a.x)*Math.sin(a.an)-(y-a.y)*Math.cos(a.an))<a.wd+10:a.k==='h'?Math.abs(y-a.v)<a.wd+10:Math.abs(x-a.v)<a.wd+10;
 function drawS(c,a,al,pr){c.fillStyle=`rgba(255,60,60,${al})`;c.strokeStyle='#ff5050';c.lineWidth=2;
@@ -388,9 +391,6 @@ function strike(o){const dmg=Math.round((8+Math.min(G.combo,10)*1.2+S.up.dmg*2)*
  if(!live().length){G.ph='hit';later(900,()=>end(1))}}
 function endAtk(){G.ph='hit';const o=live()[0];if(!G.hits&&o){o.hp=Math.max(0,o.hp-5);o.mh=now();fl('基础伤害 -5','#fff',o.X,o.Y-G.sc*6-4)}later(800,()=>live().length?nextQ():end(1))}
 function hurt(x,y){if(G.fin)return;if(S.inv.shield>0){S.inv.shield--;save();fl('🛡 挡住了','#8cf',x,y)}else{G.hearts--;G.sk=now();fl('-1 ❤️','#f66',x,y)}hud();if(G.hearts<=0){G.fin=1;later(700,()=>end(0))}}
-function bump(o,x0,y0){const t=now();if(G.fin||t<G.bi)return;G.bi=t+900;G.hop=t;G.cd=t+450;G.lv=[0,0];
- if(x0!==undefined){G.px=x0;G.py=y0}else{const dx=G.px-o.X,dy=G.py-o.Y,d=Math.hypot(dx,dy)||1;G.px=cl(o.X+dx/d*6*G.sc,18,W-18);G.py=cl(o.Y+dy/d*6*G.sc,66,H-18)}
- fl('💥','#f66',o.X,o.Y-G.sc*6-4);hurt(G.px,G.py-26);if(!G.fin)msg('💥 撞到怪物了！别碰怪物，会扣血')}
 const SLOT=[[[0,0]],[[-72,0],[72,0]],[[-100,10],[0,-14],[100,10]]];
 function place(y){const n=G.ms.length;G.ms.forEach((o,j)=>{const d=SLOT[n-1][j];o.X=180+d[0];o.Y=y+d[1];o.wx=o.X;o.wy=o.Y;o.wt=0})}
 function wp(o,av){let x,y,k=0;do{x=70+Math.random()*(W-140);y=80+Math.random()*(H-200);k++}while(av&&k<12&&Math.hypot(x-G.px,y-G.py)<110);o.wx=x;o.wy=y}
@@ -400,8 +400,7 @@ function end(w){G.ph='over';const acc=G.rights/Math.max(1,G.total);let st=0;
  $('bov').innerHTML=`<div class="card"><h3>${w?'🎉 击败 '+MON[G.m].n+'！':'💀 挑战失败'}</h3>${w?`<div style="font-size:24px">${'★'.repeat(st)+'☆'.repeat(3-st)}</div>`:''}<div>正确率 ${Math.round(acc*100)}% · 金币 +${gain}</div><div class="r">${w&&G.m<LAST?'<button data-o="next">下一关</button>':''}<button data-o="again">${w?'再练一次':'重打'}</button><button data-o="map">回地图</button></div></div>`;$('bov').style.display='flex'}
 function swipe(dx,dy,len){if(!G||(G.ph!=='atk'&&G.ph!=='dg')||len<12||now()<G.cd)return;const t=now(),D=cl(len*1.6,35,140),x0=G.px,y0=G.py,x1=cl(x0+dx/len*D,18,W-18),y1=cl(y0+dy/len*D,66,H-18);
  G.tr.push({t,a:[x0,y0,x1,y1]});G.lv=[x1-x0,y1-y0];G.lvT=t;G.px=x1;G.py=y1;G.cd=t+120;
- if(G.ph==='atk')live().forEach(o=>{if(t>=o.inv&&segD(x0,y0,x1,y1,o.X,o.Y)<7*G.sc)strike(o)});
- else{const o=live().find(o=>segD(x0,y0,x1,y1,o.X,o.Y)<5.5*G.sc);if(o)bump(o,x0,y0)}}
+ if(G.ph==='atk'||!G.fin)live().forEach(o=>{if(t>=o.inv&&segD(x0,y0,x1,y1,o.X,o.Y)<7*G.sc)strike(o)})}
 function loop(t){raf=requestAnimationFrame(loop);try{tick(t)}catch(e){showErr(e)}}
 function tick(t){if(!G)return;const dt=Math.min(50,Math.max(0,t-G.lt));G.lt=t;
  const due=G.sched.filter(x=>t>=x[0]);G.sched=G.sched.filter(x=>t<x[0]);due.forEach(x=>{if(G)x[1]()});if(!G)return;
@@ -413,10 +412,9 @@ function tick(t){if(!G)return;const dt=Math.min(50,Math.max(0,t-G.lt));G.lt=t;
    else{if(t>o.wt){wp(o,G.ph==='dg');o.wt=t+900}const wx=o.wx-o.X,wy=o.wy-o.Y,wd=Math.hypot(wx,wy)||1;if(wd>6){vx=wx/wd*.6;vy=wy/wd*.6}}
    o.X=cl(o.X+vx*sp,bx,W-bx);o.Y=cl(o.Y+vy*sp,by0,by1)});
   const L=live();for(let a=0;a<L.length;a++)for(let b=a+1;b<L.length;b++){const A=L[a],B=L[b],dx=B.X-A.X,dy=B.Y-A.Y,d=Math.hypot(dx,dy)||1,mn=s*10.5;if(d<mn){const p=(mn-d)/2,ux=dx/d,uy=dy/d;A.X=cl(A.X-ux*p,bx,W-bx);A.Y=cl(A.Y-uy*p,by0,by1);B.X=cl(B.X+ux*p,bx,W-bx);B.Y=cl(B.Y+uy*p,by0,by1)}}}
- if(G.ph==='dg'&&!G.fin)live().forEach(o=>{if(Math.hypot(G.px-o.X,G.py-o.Y)<5*s)bump(o)});
  if(G.ph==='atk'&&t-G.a0>G.aw)endAtk();
  if(G.ph==='dg'&&G.vs&&!G.fin){let alive=0;
-  G.vs.forEach(v=>{if(G.fin)return;
+  G.vs.forEach(v=>{if(G.fin)return;if(v.o.hp<=0&&v.st<2){v.st=2;v.dn=-1e9;return}
    if(v.st===0&&t>=v.at){v.st=1;v.t0=t;v.sh=shapes(v);wp(v.o,1);v.o.wt=t+900}
    else if(v.st===1&&t-v.t0>=v.w){v.st=2;v.dn=t;
     if(v.sh.some(a=>hitS(a,G.px,G.py)))hurt(G.px,G.py-26);
@@ -432,7 +430,7 @@ function tick(t){if(!G)return;const dt=Math.min(50,Math.max(0,t-G.lt));G.lt=t;
  G.ms.forEach(o=>{const D=MON[o.id];if(o.hp<=0&&t-o.mh>800)return;let ox=0,oy=Math.sin(t/300+o.id)*3,f=0;if(t-o.mh<250){f=Math.floor((t-o.mh)/60)%2===0;ox=(Math.random()-.5)*10}
   c.globalAlpha=o.hp<=0?Math.max(0,1-(t-o.mh)/800):1;drawSp(c,SP[D.s],D.pal,o.X-s*6+ox,o.Y-s*6+oy,s,f);c.globalAlpha=1;
   if(nm>1&&o.hp>0){c.fillStyle='#000';c.fillRect(o.X-s*4,o.Y+s*6+3,s*8,4);c.fillStyle='#e04545';c.fillRect(o.X-s*4,o.Y+s*6+3,s*8*o.hp/o.mx,4)}});
- const hh=t-G.hop<450?Math.sin((t-G.hop)/450*Math.PI)*24:0;drawSp(c,HERO,HP,G.px-18,G.py-18-hh,3,0);
+ drawSp(c,HERO,HP,G.px-18,G.py-18,3,0);
  const gp=6,bw=(340-gp*(nm-1))/nm;
  G.ms.forEach((o,j)=>{const x=10+j*(bw+gp),D=MON[o.id];c.fillStyle='#000';c.fillRect(x,6,bw,10);c.fillStyle='#e04545';c.fillRect(x,6,bw*o.hp/o.mx,10);c.fillStyle='#fff';c.textAlign='left';
   if(nm===1){c.font='bold 12px sans-serif';c.fillText(D.n+'  '+o.hp+'/'+o.mx,x,30)}else{c.font='bold '+(nm>2?10:11)+'px sans-serif';c.fillText(D.n,x,28);c.font='bold 9px sans-serif';c.fillText(o.hp+'/'+o.mx,x+3,14)}});
@@ -469,7 +467,7 @@ const EN={'钢铁傀儡':'Iron Golem','蝙蝠':'Bat','正确率很高，试试 L
 '史莱姆':'Slime','蝠蝠':'Bat','哥布林':'Goblin','骷髅兵':'Skeleton','幽灵':'Ghost','木乃伊':'Mummy','石像鬼':'Gargoyle','黑骑士':'Black Knight','巫师':'Wizard','巨龙':'Dragon','魔像':'Golem','恶魔':'Demon','吸血蝠':'Vampire Bat','幽魂':'Wraith','血骑士':'Blood Knight','冰魔像':'Ice Golem','巫妖':'Lich','冰龙':'Ice Dragon','九头蛇':'Hydra','虚空领主':'Void Lord','深渊魔神':'Abyss Fiend','大魔王':'Demon King','影狼':'Shadow Wolf','蝎尾狮':'Manticore','双头犬':'Twin-Head Hound','鬼面蛛':'Ghost Spider','风暴鹰':'Storm Eagle','三眼魔':'Three-Eyed Demon','白骨法师':'Bone Mage','水晶蟹':'Crystal Crab','熔岩兽':'Magma Beast','虚空鸦':'Void Raven','暗影术士':'Shadow Warlock','雷光精灵':'Lightning Sprite','钢铁傻儡':'Iron Golem','疾风刺客':'Gale Assassin','星界守卫':'Star Guardian','混沌巫王':'Chaos Sorcerer-King','终焉龙王':'Doom Dragon King','无尽之神':'God of Infinity',
 '白键单音 · 给参考音 C':'White-key notes · reference C','白键单音 · 无参考音':'White-key notes · no reference','12 个音 · 给参考音 C':'All 12 notes · reference C','12 个音 · 无参考音':'All 12 notes · no reference','大三 / 小三和弦':'Major / minor chords','加入减三和弦':'Adds diminished chords','大三 / 小三 / 增 / 减 · 随机根音':'Maj / min / aug / dim · random roots','加入 maj7 / m7 / 属七':'Adds maj7 / m7 / dominant 7','10 种和弦 · 含转位':'10 chord types · inversions','3~4 音旋律':'3–4 note melodies','16 种和弦 · 含转位':'16 chord types · inversions','18 种和弦 + 旋律':'18 chord types + melodies','18 种和弦 · 开放排列':'18 chord types · open voicings','4~5 音旋律':'4–5 note melodies','23 种和弦 · 开放排列':'23 chord types · open voicings','和弦进行：连听 2 个和弦':'Progressions: 2 chords','29 种和弦 · 开放 / 散布排列':'29 chord types · open / scattered','5~6 音长旋律':'5–6 note melodies','和弦进行：连听 3 个和弦':'Progressions: 3 chords','混合：和弦 / 进行 / 旋律':'Mixed: chords / progressions / melodies','全部 34 种和弦 · 进行 · 6 音旋律':'All 34 chords · progressions · 6-note melodies','终极：三个阶段 · 全部题型':'Final: 3 phases · all question types','和弦 · Drop-2 / Drop-3 开放排列':'Chords · Drop-2 / Drop-3 open voicings','单音 · 超低到超高音域 C1–C7':'Single notes · extreme range C1–C7','同时听 2 个音 · 点出两个':'Hear 2 notes at once · tap both','全部 34 种和弦 · 开放排列':'All 34 chords · open voicings','和弦 · 任意散布排列':'Chords · scattered voicings','同时听 3 个音':'Hear 3 notes at once','和弦进行 3 连 · 开放排列':'3-chord progressions · open voicings','单音 · 略微走音 ±25 音分':'Single notes · slightly detuned ±25 cents','和弦 · 散布 + 叠音':'Chords · scattered + doubled','7 音宽音域旋律':'7-note wide-range melodies','同时听 4 个音':'Hear 4 notes at once','和弦 · 全部 34 种 · 任意散布':'Chords · all 34 · scattered','和弦进行 4 连 · 散布排列':'4-chord progressions · scattered','8 音快速旋律':'8-note fast melodies','极端音域单音 · 混合走音 ±25 音分':'Extreme-range notes · mixed detune ±25 cents','省略五音 · 散布 · 叠音':'No 5th · scattered · doubled','散布 · 叠音 · 4~5 音同时':'Scattered · doubled · 4–5 notes at once','终极 II：三阶段 · 全部新题型':'Final II: 3 phases · all new types','只怪物同时出场':'monsters at once',
 '🔁 重播一次':'🔁 Replay once','⏱ 延长 5 秒':'⏱ +5 sec','🎵 参考音 C':'🎵 Reference C','🛡 护盾（受击时自动挡 1 次）':'🛡 Shield (blocks 1 hit)','⏳ 攻击时间':'⏳ Attack time','每级 +0.5 秒':'+0.5 s per level','🗡 攻击力':'🗡 Attack power','每级 +2':'+2 per level','连击':'Combo','⏱ +5秒':'⏱ +5s','🎵 参考C':'🎵 Ref C','🛒 商店 / 升级':'🛒 Shop / Upgrades','🛒 商店':'🛒 Shop','永久升级':'Permanent upgrades','已满':'Max','消耗道具':'Consumables','持有':'Owned','← 返回地图':'← Back to map','通关解锁下一只；金币只在击败怪物时获得，按正确率折算，已通关的怪奖励减半':'Clear a level to unlock the next. Coins come only from defeating monsters, scaled by accuracy; replays pay half.',
-'⚔ 第':'⚔ Phase',' 阶段！':'! ','个和弦，依序选出性质':'chords, pick each quality in order','个同时发声的音，按任意顺序点出':'notes at once — tap them in any order','个音，依序弹出':'notes — play them in order','音可能略微走音，选最接近的音名':'Note may be slightly detuned. Pick the nearest','✓ 正确！准备出击':'✓ Correct! Prepare to strike',' · 怪物回血 +':' · Monster heals +','⚡ 向怪物滑动瞬移，穿过它就能命中！':'⚡ Swipe to dash through the monster and hit it!','🔴 连环攻击！红区会依节奏爆炸，瞬移躲开。别撞到怪物，撞到会扣血':'🔴 Combo attack! Dash out of the red zones. Touching a monster costs HP','💥 撞到怪物了！别碰怪物，会扣血':'💥 You bumped a monster! -1 HP','基础伤害 -5':'Base damage -5','🎉 击败':'🎉 Defeated','💀 挑战失败':'💀 Challenge failed','% · 金币 +':'% · Coins +','下一关':'Next level','再练一次':'Practice again','重打':'Retry','回地图':'Map','⏰ 超时':'⏰ Time up','🛡 挡住了':'🛡 Blocked','闪避！':'Dodged!','已输入：':'Entered: ','（共':'(',' 个和弦）':' chords)',' 个音）':' notes)','，':', ','：':': ','（':' (','）':')','？':'?','！':'!','；':'; ','。':'. '};
+'⚔ 第':'⚔ Phase',' 阶段！':'! ','个和弦，依序选出性质':'chords, pick each quality in order','个同时发声的音，按任意顺序点出':'notes at once — tap them in any order','个音，依序弹出':'notes — play them in order','音可能略微走音，选最接近的音名':'Note may be slightly detuned. Pick the nearest','✓ 正确！准备出击':'✓ Correct! Prepare to strike',' · 怪物回血 +':' · Monster heals +','⚡ 向怪物滑动瞬移，穿过它就能命中！':'⚡ Swipe to dash through the monster and hit it!','🔴 连环攻击！红区会依节奏爆炸。越靠近怪物攻击越密，但撞到怪物能打伤它':'🔴 Combo attack! Attacks get denser near the monster, but touching it still hurts it','基础伤害 -5':'Base damage -5','🎉 击败':'🎉 Defeated','💀 挑战失败':'💀 Challenge failed','% · 金币 +':'% · Coins +','下一关':'Next level','再练一次':'Practice again','重打':'Retry','回地图':'Map','⏰ 超时':'⏰ Time up','🛡 挡住了':'🛡 Blocked','闪避！':'Dodged!','已输入：':'Entered: ','（共':'(',' 个和弦）':' chords)',' 个音）':' notes)','，':', ','：':': ','（':' (','）':')','？':'?','！':'!','；':'; ','。':'. '};
 const EK=Object.keys(EN).sort((a,b)=>b.length-a.length),CJK=/[\u4e00-\u9fff\uff00-\uffef\u3000-\u303f]/;
 function tr(s){if(LG!=='en'||!CJK.test(s))return s;for(const k of EK)if(s.includes(k))s=s.split(k).join(EN[k]);return s}
 const _ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){return _ft.call(this,tr(String(t)),...a)};
