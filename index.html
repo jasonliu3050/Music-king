@@ -111,7 +111,7 @@ html,body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-text-size-
 </head>
 <body>
 <div id="home"><div class="hbg"></div><div id="hstage" role="img" aria-label="Music Demon King 音樂魔王"><h1 class="sr">Music Demon King 音樂魔王</h1>
-<div class="ver">v12</div>
+<div class="ver">v13</div>
 <button id="hgo" aria-label="Start 開始遊戲">Start</button>
 <button id="hen" data-l="en" aria-label="English">EN</button><button id="hzh" data-l="zh" aria-label="中文">中文</button></div></div>
 <div class="app">
@@ -241,9 +241,9 @@ const SP=[
 ['............','...bbbbbb...','..baaaaaab..','..bayaayab..','..baaaaaab..','.bbbbbbbbbb.','bbaaaaaaaabb','bbaaaaaaaabb','bbaaaaaaaabb','.bbaaaaaabb.','..bbb..bbb..','..bbb..bbb..']];
 const HERO=['....mmmm....','...mmmmmm...','...ssssss...','...skssks...','...ssssss...','..cccccccc..','.sccccccccs.','..cccccccc..','..cc....cc..','..cc....cc..','..bb....bb..','..bb....bb..'],HP={m:'#9aa5b8',s:'#f1c9a0',k:'#222',c:'#3b6fd4',b:'#6b4a2b'};
 const MON=[
-{n:'史莱姆',d:'白键单音 · 给参考音 C',hp:60,s:0,atk:['circle'],pal:{a:'#5ec26a',b:'#2f8a4a',w:'#fff',k:'#222'}},
-{n:'蝙蝠',d:'白键单音 · 无参考音',hp:80,s:7,atk:['circle','line'],pal:{a:'#6a4a9a',r:'#ff5050',w:'#fff'}},
-{n:'哥布林',d:'12 个音 · 给参考音 C',hp:100,s:1,atk:['circle','line'],pal:{a:'#8bbf4a',b:'#7a5a2e',w:'#fff',r:'#d33',k:'#333'}},
+{n:'史莱姆',d:'白键单音 · 给参考音 C',hp:60,s:0,atk:['circle','circle','burst'],pal:{a:'#5ec26a',b:'#2f8a4a',w:'#fff',k:'#222'}},
+{n:'蝙蝠',d:'白键单音 · 无参考音',hp:80,s:7,atk:['circle','line','circle','burst'],pal:{a:'#6a4a9a',r:'#ff5050',w:'#fff'}},
+{n:'哥布林',d:'12 个音 · 给参考音 C',hp:100,s:1,atk:['circle','line','circle','burst'],pal:{a:'#8bbf4a',b:'#7a5a2e',w:'#fff',r:'#d33',k:'#333'}},
 {n:'骷髅兵',d:'12 个音 · 无参考音',hp:120,s:2,atk:['circle','line','burst'],pal:{w:'#e8e4d4',k:'#222'}},
 {n:'幽灵',d:'大三 / 小三和弦',hp:140,s:8,atk:['circle','rain'],pal:{w:'#cfe8ff',k:'#223'}},
 {n:'木乃伊',d:'加入减三和弦',hp:160,s:2,atk:['line','burst','circle'],pal:{w:'#e0d2a8',k:'#4a3a1c'}},
