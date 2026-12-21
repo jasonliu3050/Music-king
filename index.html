@@ -111,7 +111,7 @@ html,body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-text-size-
 </head>
 <body>
 <div id="home"><div class="hbg"></div><div id="hstage" role="img" aria-label="Music Demon King 音樂魔王"><h1 class="sr">Music Demon King 音樂魔王</h1>
-<div class="ver">v8</div>
+<div class="ver">v9</div>
 <button id="hgo" aria-label="Start 開始遊戲">Start</button>
 <button id="hen" data-l="en" aria-label="English">EN</button><button id="hzh" data-l="zh" aria-label="中文">中文</button></div></div>
 <div class="app">
@@ -284,7 +284,7 @@ const MON=[
 const LAST=MON.length-1;
 const NA=['ring','diag','xcross','comb'];
 MON.forEach((M,i)=>{if(i>=22)M.atk=['burst','cross','rain','line','circle'].filter((_,k)=>(k+i)%5<3).concat(NA[i%4],NA[(i+1)%4],NA[(i+2)%4]);else if(i>=8)M.atk=[...new Set(M.atk.concat(NA[i%4]))]});
-[[5,[4]],[7,[6]],[10,[8]],[12,[11]],[15,[13,14]],[18,[16,15]],[20,[19,17]],[24,[22]],[27,[26]],[30,[29,28]],[34,[33,32]],[37,[36,35]],[38,[37,34]]].forEach(([i,g])=>{const M=MON[i];M.g=g;M.hp=Math.round(M.hp*.7);M.d+=' · '+(g.length+1)+' 只怪物'});
+[[5,[4]],[7,[6]],[10,[8]],[12,[11]],[15,[13,14]],[18,[16,15]],[20,[19,17]],[24,[22]],[27,[26]],[30,[29,28]],[34,[33,32]],[37,[36,35]],[38,[37,34]]].forEach(([i,g])=>{const M=MON[i];M.g=g;M.hp=Math.round(M.hp*.7);M.d+=' · '+(g.length+1)+' 只怪物同时出场'});
 const BASIC=['maj','min','aug','dim'],WH=[0,2,4,5,7,9,11],AL=[0,1,2,3,4,5,6,7,8,9,10,11];
 const SHOP=[['replay','🔁 重播一次',15],['time','⏱ 延长 5 秒',15],['ref','🎵 参考音 C',20],['shield','🛡 护盾（受击时自动挡 1 次）',30]];
 let S;try{S=JSON.parse(localStorage.getItem('abs_g'))}catch(e){}
@@ -307,7 +307,7 @@ const vcg=(ms,vm)=>{if(vm>=4)return sc(ms,vm);const n=ms.length,r=Math.random(),
 const qC=(set,vm,rr)=>{const t=rnd(set),r=rr?(vm>=5?36:vm>=3?40:48)+Math.floor(Math.random()*(vm>=5?24:12)):60;return{k:'chord',t,ms:vcg(CH[t][1].map(i=>r+i),vm),set}};
 const qP=(set,n,vm)=>{const ts=[],mss=[];for(let i=0;i<n;i++){const t=rnd(set),r=48+Math.floor(Math.random()*12);ts.push(t);mss.push(vcg(CH[t][1].map(x=>r+x),vm))}return{k:'prog',ts,mss,set,n}};
 const qM=n=>{const ps=[];for(let i=0;i<n;i++)ps.push(rnd(AL));return{k:'mel',ps,ms:ps.map(p=>60+p),n}};
-const CM=()=>{const M=MON[G.m];return G.wv?MON[M.g[G.wv-1]]:M},isB=m=>m===21||m===LAST,bph=()=>isB(G.m)?(G.mhp>G.mx*2/3?0:G.mhp>G.mx/3?1:2):0;
+const isB=m=>m===21||m===LAST,live=()=>G.ms.filter(o=>o.hp>0),bph=()=>{if(!isB(G.m))return 0;const h=G.ms.reduce((a,o)=>a+o.hp,0),x=G.ms.reduce((a,o)=>a+o.mx,0);return h>x*2/3?0:h>x/3?1:2};;
 const qX=(lo,hi,o)=>{let m;do{m=lo+Math.floor(Math.random()*(hi-lo+1))}while(G.lm===m);G.lm=m;const d=o&&o.det?(Math.random()<.5?-1:1)*o.det*(.5+Math.random()*.5):0;return Object.assign({},o,{k:'s',pc:m%12,m,ref:0,gap:1.5,set:AL,det:d})};
 const qN=(n,w)=>{const ps=[];while(ps.length<n){const p=rnd(AL);if(!ps.includes(p))ps.push(p)}ps.sort((a,b)=>a-b);return{k:'set',n,ps,ms:ps.map(p=>48+p+12*Math.floor(Math.random()*(w?3:2))).sort((a,b)=>a-b)}};
 const qM2=(n,o)=>{const q=qM(n);q.ms=q.ms.map(m=>m+12*(Math.floor(Math.random()*3)-1));return Object.assign(q,o)};
@@ -340,10 +340,10 @@ function stopG(){cancelAnimationFrame(raf);G=null}
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),segD=(ax,ay,bx,by,px,py)=>{const dx=bx-ax,dy=by-ay,t=cl(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(ax+t*dx-px,ay+t*dy-py)};
 function setView(a){['bkw','bch','bitems'].forEach(i=>$(i).style.display=a?'none':'');$('bfight').classList.toggle('act',!!a);
  if(a){const r=$('bc').getBoundingClientRect();H=cl(Math.floor(((window.innerHeight||700)-(r.top||0)-52)/((r.width/W)||1)),300,640)}else H=200;$('bc').height=H}
-function fight(i){initCtx();const M=MON[i];G={m:i,mhp:M.hp,mx:M.hp,hearts:3,combo:0,rights:0,total:0,coins:0,ph:'idle',lt:now(),ct:0,sk:0,mh:0,inv:0,cd:0,pick:[],lm:0,bp:0,q:null,fx:[],sched:[],tr:[],lv:[0,0],lvT:0,X:180,Y:100,px:180,py:165,wx:180,wy:100,wt:0,hits:0,wv:0};
+function fight(i){initCtx();const M=MON[i],ids=[i].concat(M.g||[]);G={m:i,ms:ids.map(id=>({id,hp:M.hp,mx:M.hp,X:180,Y:100,wx:180,wy:100,wt:0,mh:0,inv:0})),sc:isB(i)?9:ids.length>2?6:ids.length>1?7:8,hearts:3,combo:0,rights:0,total:0,coins:0,ph:'idle',lt:now(),ct:0,sk:0,bi:0,cd:0,pick:[],lm:0,bp:0,q:null,fx:[],sched:[],tr:[],lv:[0,0],lvT:0,px:180,py:165,hits:0};place(100);
  $('bmap').style.display='none';$('bfight').style.display='flex';$('bov').style.display='none';cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);nextQ()}
 function nextQ(){const ph=bph();let pre='';if(ph!==G.bp){G.bp=ph;pre='⚔ 第 '+(ph+1)+' 阶段！'}
- setView(0);G.X=180;G.Y=100;G.px=180;G.py=165;G.tr=[];
+ setView(0);place(100);G.px=180;G.py=165;G.tr=[];
  const q=G.q=mkQ(G.m);G.ph='ask';G.pick=[];G.t0=now();
  msg(pre+(q.k==='prog'?`听 ${q.n} 个和弦，依序选出性质`:q.k==='chord'?'听和弦，选出性质':q.k==='set'?`听 ${q.n} 个同时发声的音，按任意顺序点出`:q.k==='mel'?`听 ${q.n} 个音，依序弹出`:q.ref?'先听参考音 C，再听目标音':q.det?'音可能略微走音，选最接近的音名':'听音，点出音名'));
  const c=q.k==='chord'||q.k==='prog';$('bkw').style.display=c?'none':'block';$('bch').style.display=c?'flex':'none';
@@ -356,13 +356,14 @@ function bres(ok,el,why){const q=G.q;G.ph='res';G.total++;let ans='';
  if(q.k==='s'){if(el)el.classList.add(ok?'ok':'bad');(document.querySelector(`#bkb [data-pc="${q.pc}"]`)||el||{classList:{add(){}}}).classList.add('ok');ans=N[q.pc]}
  else if(q.k==='chord'){ans=CH[q.t][0];if(el&&!ok)el.classList.add('bad');if(!ok&&CH[q.t][2]!==G.ct&&q.set.length>6){G.ct=CH[q.t][2];gch()}const c=document.querySelector(`#bcbtns [data-ch="${q.t}"]`);if(c)c.classList.add('ok')}
  else if(q.k==='prog')ans=q.ts.map(t=>CH[t][0]).join(' → ');else ans=q.ps.map(p=>N[p]).join(' ');
- if(ok){G.combo++;G.rights++;msg('✓ 正确！准备出击')}else{G.combo=0;let hl='';if(G.m>=22&&G.mhp>0){const h=Math.round(G.mx*.08);G.mhp=Math.min(G.mx,G.mhp+h);hl=' · 怪物回血 +'+h}msg((why||'✗')+' 正确答案：'+ans+hl)}
+ if(ok){G.combo++;G.rights++;msg('✓ 正确！准备出击')}else{G.combo=0;let hl='';if(G.m>=22&&live().length){let h=0;live().forEach(o=>{h=Math.round(o.mx*.08);o.hp=Math.min(o.mx,o.hp+h)});hl=' · 怪物回血 +'+h}msg((why||'✗')+' 正确答案：'+ans+hl)}
  hud();later(ok?700:1800,ok?goAtk:goDg)}
-function goAtk(){setView(1);G.ph='atk';G.a0=now();G.aw=Math.max(2600,(4+S.up.time*.5-(G.m>=22?(G.m-21)*.06:0))*1000);G.hits=0;G.px=180;G.py=H-50;G.X=180;G.Y=110;G.wx=180;G.wy=110;G.wt=0;G.cd=0;G.tr=[];msg('⚡ 向怪物滑动瞬移，穿过它就能命中！')}
+function goAtk(){setView(1);G.ph='atk';G.a0=now();G.aw=Math.max(2600,(4+S.up.time*.5-(G.m>=22?(G.m-21)*.06:0))*1000);G.hits=0;G.px=180;G.py=H-50;place(110);G.cd=0;G.tr=[];msg('⚡ 向怪物滑动瞬移，穿过它就能命中！')}
 const RHY=[[900,900],[700,700,1100],[500,500,500,1000],[600,300,600,300],[400,400,400,400,800]];
-function goDg(){setView(1);G.ph='dg';const m=G.m,n=Math.min(8,2+Math.floor(m/3))+(isB(m)?bph():0),pat=RHY[Math.floor(Math.random()*(Math.min(4,Math.floor(m/3))+1))],w0=Math.max(m>=22?520:650,1250-m*50),t=now();let at=t+400;G.vs=[];
- for(let i=0;i<n;i++){G.vs.push({at,w:Math.round(w0*(.85+Math.random()*.3)),k:rnd(CM().atk),st:0});at+=pat[i%pat.length]*Math.max(.6,1-m*.025)}
- G.px=180;G.py=H-70;G.X=180;G.Y=110;G.lv=[0,0];G.lvT=0;G.tr=[];G.fin=0;msg('🔴 连环攻击！红区会依节奏爆炸，瞬移躲开。怪物会预判你的走位')}
+function goDg(){setView(1);G.ph='dg';const m=G.m,al=live(),k=al.length,n0=Math.min(8,2+Math.floor(m/3))+(isB(m)?bph():0),n=k>1?Math.max(2,Math.ceil(n0*(k>2?.5:.65))):n0,w0=Math.max(m>=22?520:650,1250-m*50),t=now();G.vs=[];
+ al.forEach((o,j)=>{const pat=RHY[Math.floor(Math.random()*(Math.min(4,Math.floor(m/3))+1))];let at=t+400+j*350;
+  for(let i=0;i<n;i++){G.vs.push({at,w:Math.round(w0*(.85+Math.random()*.3)),k:rnd(MON[o.id].atk),st:0,o});at+=pat[i%pat.length]*Math.max(.6,1-m*.025)}});
+ G.px=180;G.py=H-70;place(110);G.lv=[0,0];G.lvT=0;G.tr=[];G.fin=0;G.bi=0;msg('🔴 连环攻击！红区会依节奏爆炸，瞬移躲开。别撞到怪物，撞到会扣血')}
 function shapes(v){const m=G.m,t=now(),mv=t-G.lvT<1500&&(G.lv[0]||G.lv[1]),p=[G.px,G.py],pr=mv?[cl(p[0]+G.lv[0]*.6,22,W-22),cl(p[1]+G.lv[1]*.6,66,H-22)]:p,R=Math.min(58,40+m*2),rd=k=>(Math.random()-.5)*k,rp=k=>[cl(p[0]+rd(k),22,W-22),cl(p[1]+rd(k),66,H-22)];
  const C=(x,y,r)=>({k:'c',x,y,r}),L=[];
  if(v.k==='circle'){L.push(C(pr[0],pr[1],R));for(let i=1;i<=Math.min(2,Math.floor(m/4));i++){const a=i===1&&mv?p:rp(150);L.push(C(a[0],a[1],R))}}
@@ -371,7 +372,7 @@ function shapes(v){const m=G.m,t=now(),mv=t-G.lvT<1500&&(G.lv[0]||G.lv[1]),p=[G.
  else if(v.k==='ring')L.push({k:'r',x:p[0],y:p[1],r:260,i:44});
  else if(v.k==='diag'||v.k==='xcross'){const an=Math.random()*Math.PI;L.push({k:'d',x:pr[0],y:pr[1],an,wd:22});if(v.k==='xcross')L.push({k:'d',x:pr[0],y:pr[1],an:an+Math.PI/2,wd:22})}
  else if(v.k==='comb'){const hz=Math.random()<.5,o=Math.random()*90,n=Math.ceil((hz?H:W)/90)+1;for(let i=0;i<n;i++)L.push({k:hz?'h':'v',v:o+i*90,wd:17})}
- else if(v.k==='burst'){L.push(C(G.X,G.Y,95+m*3));if(m>=6)L.push(C(pr[0],pr[1],R-6))}
+ else if(v.k==='burst'){L.push(C(v.o.X,v.o.Y,95+m*3));if(m>=6)L.push(C(pr[0],pr[1],R-6))}
  else{for(let i=0;i<3+Math.floor(m/3);i++){const a=rp(260);L.push(C(a[0],a[1],28))}L.push(C(pr[0],pr[1],30))}
  return L}
 const hitS=(a,x,y)=>a.k==='c'?Math.hypot(x-a.x,y-a.y)<a.r+8:a.k==='r'?(d=>d<a.r+8&&d>a.i-8)(Math.hypot(x-a.x,y-a.y)):a.k==='d'?Math.abs((x-a.x)*Math.sin(a.an)-(y-a.y)*Math.cos(a.an))<a.wd+10:a.k==='h'?Math.abs(y-a.v)<a.wd+10:Math.abs(x-a.v)<a.wd+10;
@@ -383,32 +384,40 @@ function drawS(c,a,al,pr){c.fillStyle=`rgba(255,60,60,${al})`;c.strokeStyle='#ff
 function showErr(e){console.error(e);const m=document.getElementById('bmsg');if(m){m.style.color='#f66';m.textContent='⚠ '+((e&&e.message)||e)+' '+(((e&&e.stack)||'').split('\n')[0]||'').slice(-50)}}
 addEventListener('error',e=>{if(e&&e.error)showErr(e.error)});
 function fl(s,c,x,y){G.fx.push({t:now(),s,c,x,y})}
-function strike(){const dmg=Math.round((8+Math.min(G.combo,10)*1.2+S.up.dmg*2)*(1+.25*G.hits));G.hits++;G.mhp=Math.max(0,G.mhp-dmg);G.mh=now();G.inv=now()+300;fl('-'+dmg+(G.hits>1?' ×'+G.hits:''),'#ffd23f',G.X,G.Y-52);
- if(G.mhp<=0){G.ph='hit';later(900,kill)}}
-function endAtk(){G.ph='hit';if(!G.hits){G.mhp=Math.max(0,G.mhp-5);G.mh=now();fl('基础伤害 -5','#fff',G.X,G.Y-52)}later(800,()=>G.mhp<=0?kill():nextQ())}
-function kill(){const M=MON[G.m];if(M.g&&G.wv<M.g.length){G.wv++;G.mhp=G.mx;G.mh=0;G.ph='hit';msg('⚔ 下一只怪物登场！');later(700,nextQ)}else end(1)}
+function strike(o){const dmg=Math.round((8+Math.min(G.combo,10)*1.2+S.up.dmg*2)*(1+.25*G.hits));G.hits++;o.hp=Math.max(0,o.hp-dmg);o.mh=now();o.inv=now()+300;fl('-'+dmg+(G.hits>1?' ×'+G.hits:''),'#ffd23f',o.X,o.Y-G.sc*6-4);
+ if(!live().length){G.ph='hit';later(900,()=>end(1))}}
+function endAtk(){G.ph='hit';const o=live()[0];if(!G.hits&&o){o.hp=Math.max(0,o.hp-5);o.mh=now();fl('基础伤害 -5','#fff',o.X,o.Y-G.sc*6-4)}later(800,()=>live().length?nextQ():end(1))}
+function hurt(x,y){if(G.fin)return;if(S.inv.shield>0){S.inv.shield--;save();fl('🛡 挡住了','#8cf',x,y)}else{G.hearts--;G.sk=now();fl('-1 ❤️','#f66',x,y)}hud();if(G.hearts<=0){G.fin=1;later(700,()=>end(0))}}
+function bump(o){const t=now();if(G.fin||t<G.bi)return;G.bi=t+900;fl('💥','#f66',o.X,o.Y-G.sc*6-4);hurt(G.px,G.py-26);if(!G.fin)msg('💥 撞到怪物了！别碰怪物，会扣血')}
+const SLOT=[[[0,0]],[[-72,0],[72,0]],[[-100,10],[0,-14],[100,10]]];
+function place(y){const n=G.ms.length;G.ms.forEach((o,j)=>{const d=SLOT[n-1][j];o.X=180+d[0];o.Y=y+d[1];o.wx=o.X;o.wy=o.Y;o.wt=0})}
+function wp(o,av){let x,y,k=0;do{x=70+Math.random()*(W-140);y=80+Math.random()*(H-200);k++}while(av&&k<12&&Math.hypot(x-G.px,y-G.py)<110);o.wx=x;o.wy=y}
 function end(w){G.ph='over';const acc=G.rights/Math.max(1,G.total);let st=0;
  if(w){st=acc>=.9?3:acc>=.7?2:1;const first=!S.stars[G.m];G.coins=Math.round(((30+15*G.m)*(first?1:.5)+24)/2*acc);S.stars[G.m]=Math.max(S.stars[G.m]||0,st)}
  const gain=G.coins;S.coins+=gain;save();
  $('bov').innerHTML=`<div class="card"><h3>${w?'🎉 击败 '+MON[G.m].n+'！':'💀 挑战失败'}</h3>${w?`<div style="font-size:24px">${'★'.repeat(st)+'☆'.repeat(3-st)}</div>`:''}<div>正确率 ${Math.round(acc*100)}% · 金币 +${gain}</div><div class="r">${w&&G.m<LAST?'<button data-o="next">下一关</button>':''}<button data-o="again">${w?'再练一次':'重打'}</button><button data-o="map">回地图</button></div></div>`;$('bov').style.display='flex'}
 function swipe(dx,dy,len){if(!G||(G.ph!=='atk'&&G.ph!=='dg')||len<12||now()<G.cd)return;const t=now(),D=cl(len*1.6,35,140),x0=G.px,y0=G.py,x1=cl(x0+dx/len*D,18,W-18),y1=cl(y0+dy/len*D,66,H-18);
  G.tr.push({t,a:[x0,y0,x1,y1]});G.lv=[x1-x0,y1-y0];G.lvT=t;G.px=x1;G.py=y1;G.cd=t+120;
- if(G.ph==='atk'&&t>=G.inv&&segD(x0,y0,x1,y1,G.X,G.Y)<(isB(G.m)?62:56))strike()}
+ if(G.ph==='atk')live().forEach(o=>{if(t>=o.inv&&segD(x0,y0,x1,y1,o.X,o.Y)<7*G.sc)strike(o)});
+ else{const o=live().find(o=>segD(x0,y0,x1,y1,o.X,o.Y)<5*G.sc);if(o)bump(o)}}
 function loop(t){raf=requestAnimationFrame(loop);try{tick(t)}catch(e){showErr(e)}}
 function tick(t){if(!G)return;const dt=Math.min(50,Math.max(0,t-G.lt));G.lt=t;
  const due=G.sched.filter(x=>t>=x[0]);G.sched=G.sched.filter(x=>t<x[0]);due.forEach(x=>{if(G)x[1]()});if(!G)return;
- const M=CM(),q=G.q,c=cx,s=isB(G.m)?9:8;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
+ const q=G.q,c=cx,s=G.sc;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
  if(G.ph==='ask'&&q&&q.tl-(t-G.t0)/1000<=0)bres(false,null,'⏰ 超时');
- if(G.ph==='atk'||G.ph==='dg'){let vx=0,vy=0,sp=(G.ph==='atk'?Math.min(280,90+G.m*8):160)*dt/1000;
-  if(G.ph==='atk'&&Math.hypot(G.X-G.px,G.Y-G.py)<170){const ax=G.X-G.px,ay=G.Y-G.py,dd=Math.hypot(ax,ay)||1;vx=ax/dd+(180-G.X)/180*.6;vy=ay/dd+(H/2-G.Y)/(H/2)*.6}
-  else{if(t>G.wt){G.wx=70+Math.random()*(W-140);G.wy=80+Math.random()*(H-200);G.wt=t+900}const wx=G.wx-G.X,wy=G.wy-G.Y,wd=Math.hypot(wx,wy)||1;if(wd>6){vx=wx/wd*.6;vy=wy/wd*.6}}
-  G.X=cl(G.X+vx*sp,50,W-50);G.Y=cl(G.Y+vy*sp,78,H-55)}
+ if(G.ph==='atk'||G.ph==='dg'){const sp=(G.ph==='atk'?Math.min(280,90+G.m*8):160)*dt/1000,bx=s*6+2,by0=30+s*6,by1=H-7-s*6;
+  live().forEach(o=>{let vx=0,vy=0;
+   if(G.ph==='atk'&&Math.hypot(o.X-G.px,o.Y-G.py)<170){const ax=o.X-G.px,ay=o.Y-G.py,dd=Math.hypot(ax,ay)||1;vx=ax/dd+(180-o.X)/180*.6;vy=ay/dd+(H/2-o.Y)/(H/2)*.6}
+   else{if(t>o.wt){wp(o,G.ph==='dg');o.wt=t+900}const wx=o.wx-o.X,wy=o.wy-o.Y,wd=Math.hypot(wx,wy)||1;if(wd>6){vx=wx/wd*.6;vy=wy/wd*.6}}
+   o.X=cl(o.X+vx*sp,bx,W-bx);o.Y=cl(o.Y+vy*sp,by0,by1)});
+  const L=live();for(let a=0;a<L.length;a++)for(let b=a+1;b<L.length;b++){const A=L[a],B=L[b],dx=B.X-A.X,dy=B.Y-A.Y,d=Math.hypot(dx,dy)||1,mn=s*10.5;if(d<mn){const p=(mn-d)/2,ux=dx/d,uy=dy/d;A.X=cl(A.X-ux*p,bx,W-bx);A.Y=cl(A.Y-uy*p,by0,by1);B.X=cl(B.X+ux*p,bx,W-bx);B.Y=cl(B.Y+uy*p,by0,by1)}}}
+ if(G.ph==='dg'&&!G.fin)live().forEach(o=>{if(Math.hypot(G.px-o.X,G.py-o.Y)<4.5*s)bump(o)});
  if(G.ph==='atk'&&t-G.a0>G.aw)endAtk();
  if(G.ph==='dg'&&G.vs&&!G.fin){let alive=0;
   G.vs.forEach(v=>{if(G.fin)return;
-   if(v.st===0&&t>=v.at){v.st=1;v.t0=t;v.sh=shapes(v);G.wx=70+Math.random()*(W-140);G.wy=80+Math.random()*(H-200)}
+   if(v.st===0&&t>=v.at){v.st=1;v.t0=t;v.sh=shapes(v);wp(v.o,1);v.o.wt=t+900}
    else if(v.st===1&&t-v.t0>=v.w){v.st=2;v.dn=t;
-    if(v.sh.some(a=>hitS(a,G.px,G.py))){if(S.inv.shield>0){S.inv.shield--;save();fl('🛡 挡住了','#8cf',G.px,G.py-26)}else{G.hearts--;G.sk=t;fl('-1 ❤️','#f66',G.px,G.py-26)}hud();if(G.hearts<=0){G.fin=1;later(700,()=>end(0))}}
+    if(v.sh.some(a=>hitS(a,G.px,G.py)))hurt(G.px,G.py-26);
     else fl('闪避！','#7f7',G.px,G.py-26)}
    if(v.st<2)alive++});
   if(!alive&&!G.fin){G.fin=1;later(700,nextQ)}}
@@ -417,12 +426,16 @@ function tick(t){if(!G)return;const dt=Math.min(50,Math.max(0,t-G.lt));G.lt=t;
  c.fillStyle='#1d1a2e';c.fillRect(0,0,W,H);c.fillStyle='#252040';for(let x=0;x<W;x+=40)for(let y=60;y<H;y+=40)if((x/40+y/40)%2<1)c.fillRect(x,y,40,40);
  if(G.ph==='dg'&&G.vs)G.vs.forEach(v=>{if(v.st===1)v.sh.forEach(a=>drawS(c,a,.12+.12*Math.abs(Math.sin(t/90)),Math.min(1,(t-v.t0)/v.w)));else if(v.st===2&&t-v.dn<350)v.sh.forEach(a=>drawS(c,a,.85,1))});
  G.tr.forEach(x=>{c.globalAlpha=1-(t-x.t)/250;c.strokeStyle='#8cf';c.lineWidth=4;c.beginPath();c.moveTo(x.a[0],x.a[1]);c.lineTo(x.a[2],x.a[3]);c.stroke()});c.globalAlpha=1;
- let ox=0,oy=Math.sin(t/300)*3,f=0;if(t-G.mh<250){f=Math.floor((t-G.mh)/60)%2===0;ox=(Math.random()-.5)*10}
- c.globalAlpha=G.mhp<=0?Math.max(0,1-(t-G.mh)/800):1;drawSp(c,SP[M.s],M.pal,G.X-s*6+ox,G.Y-s*6+oy,s,f);c.globalAlpha=1;
+ const nm=G.ms.length;
+ G.ms.forEach(o=>{const D=MON[o.id];if(o.hp<=0&&t-o.mh>800)return;let ox=0,oy=Math.sin(t/300+o.id)*3,f=0;if(t-o.mh<250){f=Math.floor((t-o.mh)/60)%2===0;ox=(Math.random()-.5)*10}
+  c.globalAlpha=o.hp<=0?Math.max(0,1-(t-o.mh)/800):1;drawSp(c,SP[D.s],D.pal,o.X-s*6+ox,o.Y-s*6+oy,s,f);c.globalAlpha=1;
+  if(o.hp>0&&G.ph==='dg'){c.save();c.strokeStyle=`rgba(255,80,80,${.35+.25*Math.sin(t/120)})`;c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.arc(o.X,o.Y,5*s,0,7);c.stroke();c.restore()}
+  if(nm>1&&o.hp>0){c.fillStyle='#000';c.fillRect(o.X-s*4,o.Y+s*6+3,s*8,4);c.fillStyle='#e04545';c.fillRect(o.X-s*4,o.Y+s*6+3,s*8*o.hp/o.mx,4)}});
  drawSp(c,HERO,HP,G.px-18,G.py-18,3,0);
- c.fillStyle='#000';c.fillRect(10,6,340,10);c.fillStyle='#e04545';c.fillRect(10,6,340*G.mhp/G.mx,10);
+ const gp=6,bw=(340-gp*(nm-1))/nm;
+ G.ms.forEach((o,j)=>{const x=10+j*(bw+gp),D=MON[o.id];c.fillStyle='#000';c.fillRect(x,6,bw,10);c.fillStyle='#e04545';c.fillRect(x,6,bw*o.hp/o.mx,10);c.fillStyle='#fff';c.textAlign='left';
+  if(nm===1){c.font='bold 12px sans-serif';c.fillText(D.n+'  '+o.hp+'/'+o.mx,x,30)}else{c.font='bold '+(nm>2?10:11)+'px sans-serif';c.fillText(D.n,x,28);c.font='bold 9px sans-serif';c.fillText(o.hp+'/'+o.mx,x+3,14)}});
  if(isB(G.m)){c.fillStyle='#fff';c.fillRect(10+340/3,6,1,10);c.fillRect(10+680/3,6,1,10)}
- c.fillStyle='#fff';c.font='bold 12px sans-serif';c.textAlign='left';c.fillText(M.n+(MON[G.m].g?' ('+(G.wv+1)+'/'+(MON[G.m].g.length+1)+')':'')+'  '+G.mhp+'/'+G.mx,10,30);
  let r=-1,col='#4ec36f';if(G.ph==='ask'&&q){r=Math.max(0,q.tl-(t-G.t0)/1000)/q.tl;if(r<=.4)col='#e0a030'}else if(G.ph==='atk'){r=Math.max(0,1-(t-G.a0)/G.aw);col='#ffd23f'}
  if(r>=0){c.fillStyle='#000';c.fillRect(10,36,340,5);c.fillStyle=col;c.fillRect(10,36,340*r,5)}
  G.fx=G.fx.filter(x=>t-x.t<900);G.fx.forEach(x=>{const a=t-x.t;c.globalAlpha=1-a/900;c.fillStyle=x.c;c.font='bold 18px sans-serif';c.textAlign='center';c.fillText(x.s,x.x,x.y-a*.04)});c.globalAlpha=1;c.restore()}
@@ -453,9 +466,9 @@ const EN={'钢铁傀儡':'Iron Golem','蝙蝠':'Bat','正确率很高，试试 L
 '单音':'Single','参考音':'Ref note','和弦':'Chords','旋律':'Melody','挑战':'Battle','大三类':'Major','小三类':'Minor','属七类':'Dominant','减·挂留类':'Dim · Sus','大三':'Maj','增三':'Aug','小三':'min','属七':'Dom7','减三':'dim','减七':'dim7',
 '听和弦，点出里面的所有音，共':'Listen and tap all notes in the chord:',' 个音':' notes','听和弦，选出性质':'Listen and choose the chord quality','个音，可先按键找音，找好再按「开始作答」':'notes. Tap keys to find them, then press “Start answering”','先听参考音 C，再听目标音':'Listen to reference C, then the target note','没有参考音了，凭记忆答':'No reference now. Answer from memory','听音，点出音名':'Listen and tap the note name','你按的':'You','正确：':'Correct: ','正确答案：':'Answer: ','正确':'Correct','依序输入答案，按确定提交':'Enter your answer in order, then press OK','✓ 全对':'✓ All correct','✗ 红色是答错的，下面是正确的音':'✗ Red = wrong. Correct notes are below','听 ':'Listen to ',
 '史莱姆':'Slime','蝠蝠':'Bat','哥布林':'Goblin','骷髅兵':'Skeleton','幽灵':'Ghost','木乃伊':'Mummy','石像鬼':'Gargoyle','黑骑士':'Black Knight','巫师':'Wizard','巨龙':'Dragon','魔像':'Golem','恶魔':'Demon','吸血蝠':'Vampire Bat','幽魂':'Wraith','血骑士':'Blood Knight','冰魔像':'Ice Golem','巫妖':'Lich','冰龙':'Ice Dragon','九头蛇':'Hydra','虚空领主':'Void Lord','深渊魔神':'Abyss Fiend','大魔王':'Demon King','影狼':'Shadow Wolf','蝎尾狮':'Manticore','双头犬':'Twin-Head Hound','鬼面蛛':'Ghost Spider','风暴鹰':'Storm Eagle','三眼魔':'Three-Eyed Demon','白骨法师':'Bone Mage','水晶蟹':'Crystal Crab','熔岩兽':'Magma Beast','虚空鸦':'Void Raven','暗影术士':'Shadow Warlock','雷光精灵':'Lightning Sprite','钢铁傻儡':'Iron Golem','疾风刺客':'Gale Assassin','星界守卫':'Star Guardian','混沌巫王':'Chaos Sorcerer-King','终焉龙王':'Doom Dragon King','无尽之神':'God of Infinity',
-'白键单音 · 给参考音 C':'White-key notes · reference C','白键单音 · 无参考音':'White-key notes · no reference','12 个音 · 给参考音 C':'All 12 notes · reference C','12 个音 · 无参考音':'All 12 notes · no reference','大三 / 小三和弦':'Major / minor chords','加入减三和弦':'Adds diminished chords','大三 / 小三 / 增 / 减 · 随机根音':'Maj / min / aug / dim · random roots','加入 maj7 / m7 / 属七':'Adds maj7 / m7 / dominant 7','10 种和弦 · 含转位':'10 chord types · inversions','3~4 音旋律':'3–4 note melodies','16 种和弦 · 含转位':'16 chord types · inversions','18 种和弦 + 旋律':'18 chord types + melodies','18 种和弦 · 开放排列':'18 chord types · open voicings','4~5 音旋律':'4–5 note melodies','23 种和弦 · 开放排列':'23 chord types · open voicings','和弦进行：连听 2 个和弦':'Progressions: 2 chords','29 种和弦 · 开放 / 散布排列':'29 chord types · open / scattered','5~6 音长旋律':'5–6 note melodies','和弦进行：连听 3 个和弦':'Progressions: 3 chords','混合：和弦 / 进行 / 旋律':'Mixed: chords / progressions / melodies','全部 34 种和弦 · 进行 · 6 音旋律':'All 34 chords · progressions · 6-note melodies','终极：三个阶段 · 全部题型':'Final: 3 phases · all question types','和弦 · Drop-2 / Drop-3 开放排列':'Chords · Drop-2 / Drop-3 open voicings','单音 · 超低到超高音域 C1–C7':'Single notes · extreme range C1–C7','同时听 2 个音 · 点出两个':'Hear 2 notes at once · tap both','全部 34 种和弦 · 开放排列':'All 34 chords · open voicings','和弦 · 任意散布排列':'Chords · scattered voicings','同时听 3 个音':'Hear 3 notes at once','和弦进行 3 连 · 开放排列':'3-chord progressions · open voicings','单音 · 略微走音 ±25 音分':'Single notes · slightly detuned ±25 cents','和弦 · 散布 + 叠音':'Chords · scattered + doubled','7 音宽音域旋律':'7-note wide-range melodies','同时听 4 个音':'Hear 4 notes at once','和弦 · 全部 34 种 · 任意散布':'Chords · all 34 · scattered','和弦进行 4 连 · 散布排列':'4-chord progressions · scattered','8 音快速旋律':'8-note fast melodies','极端音域单音 · 混合走音 ±25 音分':'Extreme-range notes · mixed detune ±25 cents','省略五音 · 散布 · 叠音':'No 5th · scattered · doubled','散布 · 叠音 · 4~5 音同时':'Scattered · doubled · 4–5 notes at once','终极 II：三阶段 · 全部新题型':'Final II: 3 phases · all new types','只怪物':'monsters',
+'白键单音 · 给参考音 C':'White-key notes · reference C','白键单音 · 无参考音':'White-key notes · no reference','12 个音 · 给参考音 C':'All 12 notes · reference C','12 个音 · 无参考音':'All 12 notes · no reference','大三 / 小三和弦':'Major / minor chords','加入减三和弦':'Adds diminished chords','大三 / 小三 / 增 / 减 · 随机根音':'Maj / min / aug / dim · random roots','加入 maj7 / m7 / 属七':'Adds maj7 / m7 / dominant 7','10 种和弦 · 含转位':'10 chord types · inversions','3~4 音旋律':'3–4 note melodies','16 种和弦 · 含转位':'16 chord types · inversions','18 种和弦 + 旋律':'18 chord types + melodies','18 种和弦 · 开放排列':'18 chord types · open voicings','4~5 音旋律':'4–5 note melodies','23 种和弦 · 开放排列':'23 chord types · open voicings','和弦进行：连听 2 个和弦':'Progressions: 2 chords','29 种和弦 · 开放 / 散布排列':'29 chord types · open / scattered','5~6 音长旋律':'5–6 note melodies','和弦进行：连听 3 个和弦':'Progressions: 3 chords','混合：和弦 / 进行 / 旋律':'Mixed: chords / progressions / melodies','全部 34 种和弦 · 进行 · 6 音旋律':'All 34 chords · progressions · 6-note melodies','终极：三个阶段 · 全部题型':'Final: 3 phases · all question types','和弦 · Drop-2 / Drop-3 开放排列':'Chords · Drop-2 / Drop-3 open voicings','单音 · 超低到超高音域 C1–C7':'Single notes · extreme range C1–C7','同时听 2 个音 · 点出两个':'Hear 2 notes at once · tap both','全部 34 种和弦 · 开放排列':'All 34 chords · open voicings','和弦 · 任意散布排列':'Chords · scattered voicings','同时听 3 个音':'Hear 3 notes at once','和弦进行 3 连 · 开放排列':'3-chord progressions · open voicings','单音 · 略微走音 ±25 音分':'Single notes · slightly detuned ±25 cents','和弦 · 散布 + 叠音':'Chords · scattered + doubled','7 音宽音域旋律':'7-note wide-range melodies','同时听 4 个音':'Hear 4 notes at once','和弦 · 全部 34 种 · 任意散布':'Chords · all 34 · scattered','和弦进行 4 连 · 散布排列':'4-chord progressions · scattered','8 音快速旋律':'8-note fast melodies','极端音域单音 · 混合走音 ±25 音分':'Extreme-range notes · mixed detune ±25 cents','省略五音 · 散布 · 叠音':'No 5th · scattered · doubled','散布 · 叠音 · 4~5 音同时':'Scattered · doubled · 4–5 notes at once','终极 II：三阶段 · 全部新题型':'Final II: 3 phases · all new types','只怪物同时出场':'monsters at once',
 '🔁 重播一次':'🔁 Replay once','⏱ 延长 5 秒':'⏱ +5 sec','🎵 参考音 C':'🎵 Reference C','🛡 护盾（受击时自动挡 1 次）':'🛡 Shield (blocks 1 hit)','⏳ 攻击时间':'⏳ Attack time','每级 +0.5 秒':'+0.5 s per level','🗡 攻击力':'🗡 Attack power','每级 +2':'+2 per level','连击':'Combo','⏱ +5秒':'⏱ +5s','🎵 参考C':'🎵 Ref C','🛒 商店 / 升级':'🛒 Shop / Upgrades','🛒 商店':'🛒 Shop','永久升级':'Permanent upgrades','已满':'Max','消耗道具':'Consumables','持有':'Owned','← 返回地图':'← Back to map','通关解锁下一只；金币只在击败怪物时获得，按正确率折算，已通关的怪奖励减半':'Clear a level to unlock the next. Coins come only from defeating monsters, scaled by accuracy; replays pay half.',
-'⚔ 第':'⚔ Phase',' 阶段！':'! ','个和弦，依序选出性质':'chords, pick each quality in order','个同时发声的音，按任意顺序点出':'notes at once — tap them in any order','个音，依序弹出':'notes — play them in order','音可能略微走音，选最接近的音名':'Note may be slightly detuned. Pick the nearest','✓ 正确！准备出击':'✓ Correct! Prepare to strike',' · 怪物回血 +':' · Monster heals +','⚡ 向怪物滑动瞬移，穿过它就能命中！':'⚡ Swipe to dash through the monster and hit it!','🔴 连环攻击！红区会依节奏爆炸，瞬移躲开。怪物会预判你的走位':'🔴 Combo attack! Red zones explode on a rhythm. Dash away — the monster predicts your moves','基础伤害 -5':'Base damage -5','⚔ 下一只怪物登场！':'⚔ Next monster appears!','🎉 击败':'🎉 Defeated','💀 挑战失败':'💀 Challenge failed','% · 金币 +':'% · Coins +','下一关':'Next level','再练一次':'Practice again','重打':'Retry','回地图':'Map','⏰ 超时':'⏰ Time up','🛡 挡住了':'🛡 Blocked','闪避！':'Dodged!','已输入：':'Entered: ','（共':'(',' 个和弦）':' chords)',' 个音）':' notes)','，':', ','：':': ','（':' (','）':')','？':'?','！':'!','；':'; ','。':'. '};
+'⚔ 第':'⚔ Phase',' 阶段！':'! ','个和弦，依序选出性质':'chords, pick each quality in order','个同时发声的音，按任意顺序点出':'notes at once — tap them in any order','个音，依序弹出':'notes — play them in order','音可能略微走音，选最接近的音名':'Note may be slightly detuned. Pick the nearest','✓ 正确！准备出击':'✓ Correct! Prepare to strike',' · 怪物回血 +':' · Monster heals +','⚡ 向怪物滑动瞬移，穿过它就能命中！':'⚡ Swipe to dash through the monster and hit it!','🔴 连环攻击！红区会依节奏爆炸，瞬移躲开。别撞到怪物，撞到会扣血':'🔴 Combo attack! Dash out of the red zones. Touching a monster costs HP','💥 撞到怪物了！别碰怪物，会扣血':'💥 You bumped a monster! -1 HP','基础伤害 -5':'Base damage -5','🎉 击败':'🎉 Defeated','💀 挑战失败':'💀 Challenge failed','% · 金币 +':'% · Coins +','下一关':'Next level','再练一次':'Practice again','重打':'Retry','回地图':'Map','⏰ 超时':'⏰ Time up','🛡 挡住了':'🛡 Blocked','闪避！':'Dodged!','已输入：':'Entered: ','（共':'(',' 个和弦）':' chords)',' 个音）':' notes)','，':', ','：':': ','（':' (','）':')','？':'?','！':'!','；':'; ','。':'. '};
 const EK=Object.keys(EN).sort((a,b)=>b.length-a.length),CJK=/[\u4e00-\u9fff\uff00-\uffef\u3000-\u303f]/;
 function tr(s){if(LG!=='en'||!CJK.test(s))return s;for(const k of EK)if(s.includes(k))s=s.split(k).join(EN[k]);return s}
 const _ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){return _ft.call(this,tr(String(t)),...a)};
