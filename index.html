@@ -111,7 +111,7 @@ html,body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-text-size-
 </head>
 <body>
 <div id="home"><div class="hbg"></div><div id="hstage" role="img" aria-label="Music Demon King 音樂魔王"><h1 class="sr">Music Demon King 音樂魔王</h1>
-<div class="ver">v11</div>
+<div class="ver">v12</div>
 <button id="hgo" aria-label="Start 開始遊戲">Start</button>
 <button id="hen" data-l="en" aria-label="English">EN</button><button id="hzh" data-l="zh" aria-label="中文">中文</button></div></div>
 <div class="app">
@@ -361,7 +361,7 @@ function bres(ok,el,why){const q=G.q;G.ph='res';G.total++;let ans='';
 function goAtk(){setView(1);G.ph='atk';G.a0=now();G.aw=Math.max(2600,(4+S.up.time*.5-(G.m>=22?(G.m-21)*.06:0))*1000);G.hits=0;G.px=180;G.py=H-50;place(110);G.cd=0;G.tr=[];msg('⚡ 向怪物滑动瞬移，穿过它就能命中！')}
 const RHY=[[900,900],[700,700,1100],[500,500,500,1000],[600,300,600,300],[400,400,400,400,800]];
 function goDg(){setView(1);G.ph='dg';const m=G.m,al=live(),k=al.length,n0=Math.min(8,2+Math.floor(m/3))+(isB(m)?bph():0),n=k>1?Math.max(2,Math.ceil(n0*(k>2?.5:.65))):n0,w0=Math.max(m>=22?520:650,1250-m*50),t=now();G.vs=[];
- al.forEach((o,j)=>{const pat=RHY[Math.floor(Math.random()*(Math.min(4,Math.floor(m/3))+1))];let at=t+400+j*350;
+ al.forEach((o,j)=>{o.vc=0;const pat=RHY[Math.floor(Math.random()*(Math.min(4,Math.floor(m/3))+1))];let at=t+400+j*350;
   for(let i=0;i<n;i++){G.vs.push({at,w:Math.round(w0*(.85+Math.random()*.3)),k:rnd(MON[o.id].atk),st:0,o});at+=pat[i%pat.length]*Math.max(.6,1-m*.025)}});
  G.px=180;G.py=H-70;place(110);G.lv=[0,0];G.lvT=0;G.tr=[];G.fin=0;G.hits=0;msg('🔴 连环攻击！红区会依节奏爆炸。越靠近怪物攻击越密，但撞到怪物能打伤它')}
 function shapes(v){const m=G.m,t=now(),mv=t-G.lvT<1500&&(G.lv[0]||G.lv[1]),p=[G.px,G.py],pr=mv?[cl(p[0]+G.lv[0]*.6,22,W-22),cl(p[1]+G.lv[1]*.6,66,H-22)]:p,R=Math.min(58,40+m*2),rd=k=>(Math.random()-.5)*k,rp=k=>[cl(p[0]+rd(k),22,W-22),cl(p[1]+rd(k),66,H-22)];
@@ -376,7 +376,12 @@ function shapes(v){const m=G.m,t=now(),mv=t-G.lvT<1500&&(G.lv[0]||G.lv[1]),p=[G.
  else if(v.k==='orbit'){const n=5+Math.floor(m/8),a0=Math.random()*6.283,rr=70+Math.random()*30;for(let i=0;i<n;i++)L.push(C(v.o.X+Math.cos(a0+i*6.283/n)*rr,v.o.Y+Math.sin(a0+i*6.283/n)*rr,26))}
  else if(v.k==='burst'){L.push(C(v.o.X,v.o.Y,95+m*3));if(m>=6)L.push(C(pr[0],pr[1],R-6))}
  else{for(let i=0;i<3+Math.floor(m/3);i++){const a=rp(260);L.push(C(a[0],a[1],28))}L.push(C(pr[0],pr[1],30))}
- if(v.k!=='burst'&&v.k!=='orbit'){const nb=1+(m>=8?1:0)+(m>=20?1:0);for(let i=0;i<nb;i++){const a=Math.random()*6.283,d=55+Math.random()*55;L.push(C(v.o.X+Math.cos(a)*d,v.o.Y+Math.sin(a)*d,24))}}
+ if(v.k!=='burst'&&v.k!=='orbit'){const o=v.o,k=o.vc=(o.vc||0)+1,sat=(x,y)=>L.push(C(x,y,24+Math.min(8,Math.floor(m/5)))),d1=6*G.sc+32,D2=(d1+75)/1.414,IN=[[0,-1],[0,1],[-1,0],[1,0]],OUT=[[1,-1],[-1,1],[-1,-1],[1,1]];
+  let lit=(k-1)%2?[2,3]:[0,1];const ot=lit[0]===0?[2,3]:[0,1],ex=Math.max(0,Math.min(.9,(m-3)*.05));
+  if(Math.random()<ex)lit=lit.concat(rnd(ot));
+  if(m>=20&&Math.random()<ex-.4)lit=lit.concat([0,1,2,3].filter(i=>!lit.includes(i)));
+  lit.forEach(i=>sat(o.X+IN[i][0]*d1,o.Y+IN[i][1]*d1));
+  if(k%2===0||Math.random()<Math.min(.4,Math.max(0,(m-8)*.03)))((k/2|0)%2?[2,3]:[0,1]).forEach(i=>sat(o.X+OUT[i][0]*D2,o.Y+OUT[i][1]*D2))}
  return L}
 const hitS=(a,x,y)=>a.k==='c'?Math.hypot(x-a.x,y-a.y)<a.r+8:a.k==='r'?(d=>d<a.r+8&&d>a.i-8)(Math.hypot(x-a.x,y-a.y)):a.k==='d'?Math.abs((x-a.x)*Math.sin(a.an)-(y-a.y)*Math.cos(a.an))<a.wd+10:a.k==='h'?Math.abs(y-a.v)<a.wd+10:Math.abs(x-a.v)<a.wd+10;
 function drawS(c,a,al,pr){c.fillStyle=`rgba(255,60,60,${al})`;c.strokeStyle='#ff5050';c.lineWidth=2;
